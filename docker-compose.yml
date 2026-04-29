@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  frontend:
+    build: .
+    ports:
+      - "8070:80"  # Changed from 8069 to 8070 to avoid conflict with claraverse/clara-ollama
+    depends_on:
+      - backend
+    environment:
+      - API_URL=http://backend:5001
+    restart: unless-stopped
+    networks:
+      - claranet
+
+  backend:
+    build: ./py_backend
+    ports:
+      - "5001:5001"  # Changed from 5000 to 5001 to avoid potential conflicts
+    volumes:
+      - ./py_backend/data:/app/data
+    environment:
+      - HOST=0.0.0.0
+      - PORT=5001  # Updated to match the exposed port
+    restart: unless-stopped
+    networks:
+      - claranet
+
+networks:
+  claranet:
+    driver: bridge
